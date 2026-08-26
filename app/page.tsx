@@ -7,9 +7,9 @@ import { SideNav } from "@/components/side-nav"
 
 export default function Page() {
   const emailJsConfig = {
-    serviceId: process.env.NEXT_PUBLIC_EMAIL_JS_SERVICE_KEY_GMAIL_SERVICE ?? "",
-    contactTemplateId: process.env.NEXT_PUBLIC_EMAIL_JS_TEMPLATE_ID_GMAIL_SERVICE_FOR_CONTACT_US ?? "",
-    publicKey: process.env.NEXT_PUBLIC_EMAIL_JS_PUBLIC_KEY ?? "",
+    serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "",
+    contactTemplateId: process.env.NEXT_PUBLIC_EMAILJS_CONTACT_TEMPLATE_ID ?? "",
+    publicKey: process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? "",
   }
 
   return (

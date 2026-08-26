@@ -131,6 +131,25 @@
   background-size: 60px 60px;
 }
 
+@keyframes technology-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.tech-marquee-track {
+  animation: technology-marquee 20s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-marquee-track {
+    animation: none;
+  }
+}
+
 /* Custom selection color */
 ::selection {
   background: oklch(0.7 0.2 45);
