@@ -82,7 +82,7 @@ export function ColophonSection({ emailJsConfig }: ColophonSectionProps) {
             </div>
           </div>
         </aside>
-        <form id="inquiry-form" className="contact-form" onSubmit={handleSubmit}>
+        <form id="inquiry-form" className="contact-form" onSubmit={handleSubmit} aria-busy={submissionStatus === "sending"}>
           <div className="contact-form-fields">
             {[
               ["Name", "name"],
@@ -143,13 +143,23 @@ export function ColophonSection({ emailJsConfig }: ColophonSectionProps) {
             disabled={submissionStatus === "sending"}
             className="action action-primary"
           >
+            {submissionStatus === "sending" && <span className="form-spinner" aria-hidden="true" />}
             {submissionStatus === "sending" ? "Sending..." : "Send Project Inquiry"}
           </button>
-          {submissionStatus === "sent" && (
-            <p role="status">
-              Thank you for reaching out. We will review your project details and get back to you soon.
-            </p>
-          )}
+          <div role="status">
+            {submissionStatus === "sent" && (
+              <div className="form-success">
+                <svg viewBox="0 0 48 48" width="44" height="44" aria-hidden="true">
+                  <circle cx="24" cy="24" r="21" fill="none" stroke="currentColor" strokeWidth="2" />
+                  <path pathLength="1" d="m14 24 7 7 13-14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+                <div>
+                  <strong>Inquiry sent</strong>
+                  <p>Thank you for reaching out. We will review your project details and get back to you soon.</p>
+                </div>
+              </div>
+            )}
+          </div>
           {submissionStatus === "error" && (
             <p role="alert" className="text-destructive">
               {submissionError || "Something went wrong. Please email codetaz.dev@gmail.com directly."}

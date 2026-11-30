@@ -163,22 +163,16 @@ body { font-family: var(--font-sans); }
 .process-meter [data-complete="true"] { opacity: 1; }
 
 .testimonials-band { background: var(--night); }
-.testimonials-band h2 { font-size: clamp(2.5rem, 8vw, 7rem); text-transform: uppercase; line-height: .9; }
-.testimonial-layout { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 0 2.5rem; }
+.testimonials-band .section-shell { width: calc(100% - 2 * var(--gutter)); padding-block: clamp(3rem, 7vw, 7rem); }
+.testimonials-band h2 { font-size: min(8.3vw, 7rem); text-transform: uppercase; line-height: .95; }
 .testimonial-quote { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .65rem 1rem; border-top: 1px solid #f1eee64a; padding: 1.25rem 0; }
-.testimonial-quote:first-child { grid-row: span 2; align-content: start; padding: clamp(1.4rem, 4vw, 3rem); background: #211913; border-top-color: var(--signal); }
-.testimonial-quote blockquote { font-size: clamp(1.15rem, 2.1vw, 1.7rem); line-height: 1.2; letter-spacing: -.02em; }
-.testimonial-quote:first-child blockquote { font-size: clamp(1.45rem, 3.25vw, 2.65rem); }
+.testimonial-quote blockquote { max-width: 68ch; overflow-wrap: anywhere; font-size: clamp(1.15rem, 2.1vw, 1.7rem); line-height: 1.2; letter-spacing: -.02em; }
 .testimonial-mark { color: var(--highlight); font-size: 2.8rem; line-height: .8; transition: translate .3s var(--ease); }
 .testimonial-quote:hover .testimonial-mark { translate: 0 -.18em; }
 .testimonial-quote figcaption { grid-column: 2; display: flex; align-items: center; gap: .65rem; margin-top: .55rem; }
-.testimonial-quote figcaption div span { display: block; color: var(--night-muted); font-size: .85rem; }
 
 .footer-brand-copy p { max-width: 29ch; font-size: .88rem; }
 @media (max-width: 680px) {
-  .testimonial-layout { grid-template-columns: 1fr; }
-  .testimonial-layout { gap: .8rem; }
-  .testimonial-quote:first-child { grid-row: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .process-hold { display: none; }
@@ -331,3 +325,28 @@ body { font-family: var(--font-sans); }
   .portfolio-menu { padding-inline: .75rem; border: 1px solid #fff4e629; border-radius: 999px; background: #211d1b; }
   .portfolio-header nav { margin-top: .55rem; padding-inline: 1rem; border-radius: 1rem; }
 }
+
+
+.testimonial-carousel { width: 100%; min-width: 0; }
+.testimonial-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: #825142 #211913; }
+.testimonial-track .testimonial-quote { flex: 0 0 100%; min-width: 0; box-sizing: border-box; scroll-snap-align: start; align-content: center; padding: clamp(1rem, 3.5vw, 3.25rem); background: #211913; border-top-color: var(--signal); }
+.testimonial-controls { display: flex; justify-content: flex-end; align-items: center; gap: .7rem; margin-top: .9rem; font: .8rem var(--font-mono); }
+.testimonial-controls button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid #f1eee64a; border-radius: 50%; cursor: pointer; }
+.testimonial-controls button:hover { color: var(--night); background: var(--highlight); }
+
+@media (max-width: 480px) {
+  .testimonial-track .testimonial-quote { column-gap: .55rem; }
+  .testimonial-mark { font-size: 2rem; }
+  .testimonial-controls { justify-content: center; }
+}
+
+.form-spinner { width: 1em; height: 1em; margin-inline-end: .55rem; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: form-spin .65s linear infinite; }
+@keyframes form-spin { to { transform: rotate(1turn); } }
+.form-success { display: flex; align-items: center; gap: .9rem; padding: .95rem; border: 1px solid #ff9c7e68; background: #35241c; color: #ffb9a4; animation: form-confirm .5s var(--ease) both; }
+.form-success svg { flex-shrink: 0; }
+.form-success path { stroke-dasharray: 1; animation: form-check .45s .12s ease-out both; }
+.form-success strong { display: block; font-size: 1.1rem; }
+.form-success p { font-size: .9rem; }
+@keyframes form-confirm { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+@keyframes form-check { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .form-spinner, .form-success, .form-success path { animation: none; } }

@@ -10,6 +10,24 @@ import { SiteMotion } from "@/components/site-motion"
 import { SiteFooter } from "@/components/site-footer"
 import { TestimonialsSection } from "@/components/testimonials-section"
 
+import { site } from "@/lib/site"
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": site.url + "/#website", url: site.url + "/", name: site.name, publisher: { "@id": site.url + "/#organization" } },
+    {
+      "@type": "Organization",
+      "@id": site.url + "/#organization",
+      name: site.name,
+      url: site.url + "/",
+      description: site.description,
+      logo: site.url + "/codetaz-apple-icon.png",
+      email: "codetaz.dev@gmail.com",
+    },
+  ],
+}
+
 export default function Page() {
   const emailJsConfig = {
     serviceId: process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID ?? "",
@@ -19,6 +37,7 @@ export default function Page() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <div className="page-loader" aria-hidden="true">
         <div className="page-loader-inner"><SplitFlapText /></div>
       </div>

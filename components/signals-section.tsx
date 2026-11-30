@@ -39,7 +39,8 @@ export function SignalsSection() {
           <article className="tile about-tile" key={signal.label} data-reveal>
             <span className="eyebrow">{signal.label}</span>
             <h3>{signal.title}</h3>
-            <p>{signal.note}</p>
+            {signal.note && <p>{signal.note}</p>}
+            {signal.label === "Clients" && <a className="about-link" href="#testimonials">Read client feedback</a>}
             {signal.label === "FAQ" && <a className="about-link" href="#colophon">Book a Call</a>}
           </article>
         ))}
