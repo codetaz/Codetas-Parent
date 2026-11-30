@@ -64,7 +64,7 @@ export function WorkSection() {
           {services.map(({ id, title, medium, description, technologies, icon: Icon }) => (
             <article id={id} className="service-cell" key={id} data-reveal>
               <div className="service-cell-top">
-                <Icon size={32} strokeWidth={1.4} aria-hidden="true" />
+                <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
                 <span>{medium}</span>
               </div>
               <h3>{title}</h3>
