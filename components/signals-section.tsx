@@ -1,3 +1,5 @@
+import { SectionLink } from "@/components/section-link"
+
 const signals = [
   {
     label: "About",
@@ -40,8 +42,8 @@ export function SignalsSection() {
             <span className="eyebrow">{signal.label}</span>
             <h3>{signal.title}</h3>
             {signal.note && <p>{signal.note}</p>}
-            {signal.label === "Clients" && <a className="about-link" href="#testimonials">Read client feedback</a>}
-            {signal.label === "FAQ" && <a className="about-link" href="#colophon">Book a Call</a>}
+            {signal.label === "Clients" && <SectionLink className="about-link" section="testimonials">Read client feedback</SectionLink>}
+            {signal.label === "FAQ" && <SectionLink className="about-link" section="colophon">Book a Call</SectionLink>}
           </article>
         ))}
       </div>

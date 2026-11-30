@@ -1,3 +1,5 @@
+import Link from "next/link"
+import { servicePages } from "@/lib/service-pages"
 import { Bot, Globe2, Layers3, Smartphone, UsersRound } from "lucide-react"
 
 export const services = [
@@ -61,19 +63,27 @@ export function WorkSection() {
           <p>Thoughtful digital products for teams that want to launch faster, operate smarter, and grow with confidence.</p>
         </div>
         <div className="services-tiles">
-          {services.map(({ id, title, medium, description, technologies, icon: Icon }) => (
-            <article id={id} className="service-cell" key={id} data-reveal>
-              <div className="service-cell-top">
-                <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
-                <span>{medium}</span>
-              </div>
-              <h3>{title}</h3>
-              <p>{description}</p>
-              <ul className="tech-list" aria-label="Technologies">
-                {technologies.map((technology) => <li key={technology}>{technology}</li>)}
-              </ul>
-            </article>
-          ))}
+          {services.map(({ id, title, medium, description, technologies, icon: Icon }) => {
+            const page = servicePages.find((item) => item.tile === id)
+            return (
+              <article id={id} className="service-cell" key={id} data-reveal>
+                <div className="service-cell-top">
+                  <Icon size={25} strokeWidth={1.4} aria-hidden="true" />
+                  <span>{medium}</span>
+                </div>
+                <h3>{title}</h3>
+                <p>{description}</p>
+                <ul className="tech-list" aria-label="Technologies">
+                  {technologies.map((technology) => <li key={technology}>{technology}</li>)}
+                </ul>
+                {page && (
+                  <Link className="service-page-link" href={`/services/${page.slug}`} aria-label={`View service details for ${title}`}>
+                    View service details
+                  </Link>
+                )}
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>

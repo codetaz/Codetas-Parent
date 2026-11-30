@@ -1,3 +1,5 @@
+import { SectionLink } from "@/components/section-link"
+
 export function HeroSection() {
   return (
     <section id="hero" className="hero" aria-labelledby="hero-title">
@@ -14,8 +16,8 @@ export function HeroSection() {
             automation tools for businesses that need clean design, reliable engineering, and measurable outcomes.
           </p>
           <div className="hero-actions">
-            <a className="action action-primary" href="#colophon">Book a Call</a>
-            <a className="action action-outline" href="#work">View Services</a>
+            <SectionLink className="action action-primary" section="colophon">Book a Call</SectionLink>
+            <SectionLink className="action action-outline" section="work">View Services</SectionLink>
           </div>
         </div>
       </div>

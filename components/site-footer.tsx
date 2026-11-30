@@ -1,14 +1,18 @@
+import { ScrollButton, SectionLink } from "@/components/section-link"
+import { sectionForPath } from "@/lib/home-sections"
+import Link from "next/link"
+import { servicePages } from "@/lib/service-pages"
 import { SplitFlapText } from "@/components/split-flap-text"
 import { services } from "@/components/work-section"
 
 const navigation = [
-  ["Services", "#work"],
-  ["Process", "#principles"],
-  ["About", "#signals"],
-  ["Contact", "#colophon"],
-]
+  ["Services", "work"],
+  ["Process", "principles"],
+  ["About", "signals"],
+  ["Contact", "colophon"],
+] as const
 
-export function SiteFooter() {
+export function SiteFooter({ standalone = false }: { standalone?: boolean }) {
   return (
     <footer className="site-footer">
       <div className="section-shell">
@@ -18,11 +22,16 @@ export function SiteFooter() {
           </div>
           <nav aria-label="Footer navigation">
             <h3>Pages</h3>
-            {navigation.map(([label, href]) => <a key={href} href={href}>{label}</a>)}
+            {navigation.map(([label, section]) => <SectionLink key={section} section={section}>{label}</SectionLink>)}
           </nav>
           <nav aria-label="Services">
             <h3>Services</h3>
-            {services.map(({ id, title }) => <a key={id} href={`#${id}`}>{title}</a>)}
+            {services.map(({ id, title }) => {
+              const page = servicePages.find((item) => item.tile === id)
+              return page
+                ? <Link key={id} href={`/services/${page.slug}`}>{title}</Link>
+                : <SectionLink key={id} section={sectionForPath(`/work/${id}`) ?? "work"}>{title}</SectionLink>
+            })}
           </nav>
           <div>
             <h3>Contact</h3>
@@ -32,9 +41,15 @@ export function SiteFooter() {
             <a href="tel:+919369488728">+91 936-948-8728</a>
           </div>
         </div>
-        <a className="footer-wordmark" href="#hero" aria-label="Codetaz, back to top">
-          <SplitFlapText trigger="visible" />
-        </a>
+        {standalone ? (
+          <ScrollButton className="footer-wordmark" target="main-content" aria-label="Back to top">
+            <SplitFlapText trigger="visible" />
+          </ScrollButton>
+        ) : (
+          <SectionLink className="footer-wordmark" section="hero" aria-label="Codetaz, back to top">
+            <SplitFlapText trigger="visible" />
+          </SectionLink>
+        )}
         <p className="footer-copyright">(c) 2026 Codetaz. All rights reserved.</p>
       </div>
     </footer>

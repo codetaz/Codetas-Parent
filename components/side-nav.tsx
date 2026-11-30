@@ -1,5 +1,6 @@
 "use client"
 
+import { SectionLink } from "@/components/section-link"
 import { SplitFlapText } from "@/components/split-flap-text"
 import { useEffect, useRef, useState } from "react"
 
@@ -9,7 +10,7 @@ const sections = [
   { id: "principles", label: "Process" },
   { id: "testimonials", label: "Testimonials" },
   { id: "colophon", label: "Contact" },
-]
+] as const
 
 export function SideNav() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -28,9 +29,9 @@ export function SideNav() {
 
   return (
     <header className="portfolio-header">
-      <a className="portfolio-brand" href="#hero" aria-label="Codetaz home" onClick={() => setMenuOpen(false)}>
+      <SectionLink className="portfolio-brand" section="hero" aria-label="Codetaz home" onClick={() => setMenuOpen(false)}>
         <SplitFlapText delay={1450} />
-      </a>
+      </SectionLink>
       <button
         ref={menuButton}
         type="button"
@@ -43,7 +44,7 @@ export function SideNav() {
       </button>
       <nav id="primary-navigation" aria-label="Primary navigation" data-open={menuOpen}>
         {sections.map(({ id, label }) => (
-          <a key={id} href={`#${id}`} onClick={() => setMenuOpen(false)}>{label}</a>
+          <SectionLink key={id} section={id} onClick={() => setMenuOpen(false)}>{label}</SectionLink>
         ))}
       </nav>
     </header>
