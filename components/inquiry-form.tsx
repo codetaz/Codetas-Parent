@@ -13,6 +13,16 @@ export function InquiryForm({ emailJsConfig }: { emailJsConfig: EmailJsContactCo
     event.preventDefault()
 
     const form = event.currentTarget
+    if (submissionStatus === "sending") return
+
+    const name = form.elements.namedItem("name") as HTMLInputElement
+    const details = form.elements.namedItem("project_details") as HTMLTextAreaElement
+
+    name.setCustomValidity(name.value.trim() ? "" : "Enter your name.")
+    details.setCustomValidity(details.value.trim() ? "" : "Enter your project details.")
+
+    if (!form.reportValidity()) return
+
     setSubmissionStatus("sending")
     setSubmissionError("")
 
@@ -33,7 +43,18 @@ export function InquiryForm({ emailJsConfig }: { emailJsConfig: EmailJsContactCo
   }
 
   return (
-    <form id="inquiry-form" className="contact-form" onSubmit={handleSubmit} aria-busy={submissionStatus === "sending"}>
+    <form
+      id="inquiry-form"
+      className="contact-form"
+      onSubmit={handleSubmit}
+      onInput={(event) => {
+        const field = event.target
+        if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity("")
+        }
+      }}
+      aria-busy={submissionStatus === "sending"}
+    >
       <div className="contact-form-fields">
         {[
           ["Name", "name"],
@@ -46,7 +67,15 @@ export function InquiryForm({ emailJsConfig }: { emailJsConfig: EmailJsContactCo
             <input
               name={name}
               type={label === "Email" ? "email" : label === "Phone" ? "tel" : "text"}
-              required={label === "Name" || label === "Email"}
+              required={name === "name" || name === "email" || name === "phone"}
+              inputMode={name === "phone" ? "numeric" : undefined}
+              pattern={name === "phone" ? "[0-9]{10}" : undefined}
+              title={name === "phone" ? "Enter exactly 10 digits." : undefined}
+              onInput={name === "phone" ? (event) => {
+                const field = event.currentTarget
+                const digits = field.value.replace(/[^0-9]/g, "").slice(0, 10)
+                if (field.value !== digits) field.value = digits
+              } : undefined}
             />
           </label>
         ))}

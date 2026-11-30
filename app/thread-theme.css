@@ -169,7 +169,9 @@ body { font-family: var(--font-sans); }
 .testimonial-quote blockquote { max-width: 68ch; overflow-wrap: anywhere; font-size: clamp(1.15rem, 2.1vw, 1.7rem); line-height: 1.2; letter-spacing: -.02em; }
 .testimonial-mark { color: var(--highlight); font-size: 2.8rem; line-height: .8; transition: translate .3s var(--ease); }
 .testimonial-quote:hover .testimonial-mark { translate: 0 -.18em; }
-.testimonial-quote figcaption { grid-column: 2; display: flex; align-items: center; gap: .65rem; margin-top: .55rem; }
+.eyebrow.testimonial-service { grid-column: 2; color: var(--night-muted); }
+.testimonial-quote figcaption { grid-column: 2; display: grid; gap: .2rem; margin-top: .55rem; }
+.testimonial-quote figcaption span { color: var(--night-muted); }
 
 .footer-brand-copy p { max-width: 29ch; font-size: .88rem; }
 @media (max-width: 680px) {
