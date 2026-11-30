@@ -1,311 +1,87 @@
 "use client"
 
-import type React from "react"
-import { motion } from "framer-motion"
-import { useMemo, useState, useCallback, useEffect, useRef, createContext, useContext } from "react"
-import { Volume2, VolumeX } from "lucide-react"
+import { useEffect, useRef, useState } from "react"
 
-interface AudioContextType {
-  isMuted: boolean
-  toggleMute: () => void
-  playClick: () => void
+const wordmark = "CODETAZ"
+const glyphs = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+const tickMs = 66
+
+type SplitFlapTextProps = {
+  trigger?: "load" | "visible"
+  delay?: number
 }
 
-const SplitFlapAudioContext = createContext<AudioContextType | null>(null)
-
-function useSplitFlapAudio() {
-  return useContext(SplitFlapAudioContext)
-}
-
-export function SplitFlapAudioProvider({ children }: { children: React.ReactNode }) {
-  const [isMuted, setIsMuted] = useState(true)
-  const audioContextRef = useRef<AudioContext | null>(null)
-
-  const getAudioContext = useCallback(() => {
-    if (typeof window === "undefined") return null
-    if (!audioContextRef.current) {
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext
-      if (AudioContextClass) {
-        audioContextRef.current = new AudioContextClass()
-      }
-    }
-    return audioContextRef.current
-  }, [])
-
-  const triggerHaptic = useCallback(() => {
-    if (isMuted) return
-    if (typeof navigator !== "undefined" && "vibrate" in navigator) {
-      navigator.vibrate(10)
-    }
-  }, [isMuted])
-
-  const playClick = useCallback(() => {
-    if (isMuted) return
-
-    triggerHaptic()
-
-    try {
-      const ctx = getAudioContext()
-      if (!ctx) return
-
-      if (ctx.state === "suspended") {
-        ctx.resume()
-      }
-
-      const oscillator = ctx.createOscillator()
-      const gainNode = ctx.createGain()
-      const filter = ctx.createBiquadFilter()
-      const lowpass = ctx.createBiquadFilter()
-
-      oscillator.type = "square"
-      oscillator.frequency.setValueAtTime(800 + Math.random() * 400, ctx.currentTime)
-      oscillator.frequency.exponentialRampToValueAtTime(200, ctx.currentTime + 0.015)
-
-      filter.type = "bandpass"
-      filter.frequency.setValueAtTime(1200, ctx.currentTime)
-      filter.Q.setValueAtTime(0.8, ctx.currentTime)
-
-      lowpass.type = "lowpass"
-      lowpass.frequency.value = 2500
-      lowpass.Q.value = 0.5
-
-      gainNode.gain.setValueAtTime(0.05, ctx.currentTime)
-      gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.02)
-
-      oscillator.connect(filter)
-      filter.connect(gainNode)
-      gainNode.connect(lowpass)
-      lowpass.connect(ctx.destination)
-
-      oscillator.start(ctx.currentTime)
-      oscillator.stop(ctx.currentTime + 0.02)
-    } catch {
-      // Audio not supported
-    }
-  }, [isMuted, getAudioContext, triggerHaptic])
-
-  const toggleMute = useCallback(() => {
-    setIsMuted((prev) => !prev)
-    if (isMuted) {
-      try {
-        const ctx = getAudioContext()
-        if (ctx && ctx.state === "suspended") {
-          ctx.resume()
-        }
-      } catch {
-        // Audio not supported
-      }
-    }
-  }, [isMuted, getAudioContext])
-
-  const value = useMemo(() => ({ isMuted, toggleMute, playClick }), [isMuted, toggleMute, playClick])
-
-  return <SplitFlapAudioContext.Provider value={value}>{children}</SplitFlapAudioContext.Provider>
-}
-
-export function SplitFlapMuteToggle({ className = "" }: { className?: string }) {
-  const audio = useSplitFlapAudio()
-  if (!audio) return null
-
-  return (
-    <button
-      onClick={audio.toggleMute}
-      className={`inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors duration-200 ${className}`}
-      aria-label={audio.isMuted ? "Unmute sound effects" : "Mute sound effects"}
-    >
-      {audio.isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-      <span>{audio.isMuted ? "Sound Off" : "Sound On"}</span>
-    </button>
-  )
-}
-
-interface SplitFlapTextProps {
-  text: string
-  className?: string
-  speed?: number
-}
-
-const CHARSET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("")
-
-function SplitFlapTextInner({ text, className = "", speed = 50 }: SplitFlapTextProps) {
-  const chars = useMemo(() => text.split(""), [text])
-  const [animationKey, setAnimationKey] = useState(0)
-  const [hasInitialized, setHasInitialized] = useState(false)
-  const audio = useSplitFlapAudio()
-
-  const handleMouseEnter = useCallback(() => {
-    setAnimationKey((prev) => prev + 1)
-  }, [])
+export function SplitFlapText({ trigger = "load", delay = 0 }: SplitFlapTextProps) {
+  const display = useRef<HTMLSpanElement>(null)
+  const [frame, setFrame] = useState<number | null>(trigger === "load" && delay === 0 ? 0 : null)
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setHasInitialized(true)
-    }, 1000)
-    return () => clearTimeout(timer)
-  }, [])
+    const node = display.current
+    if (!node) return
 
-  return (
-    <div
-      className={`inline-flex gap-[0.08em] items-center cursor-pointer ${className}`}
-      aria-label={text}
-      onMouseEnter={handleMouseEnter}
-      style={{ perspective: "1000px" }}
-    >
-      {chars.map((char, index) => (
-        <SplitFlapChar
-          key={index}
-          char={char.toUpperCase()}
-          index={index}
-          animationKey={animationKey}
-          skipEntrance={hasInitialized}
-          speed={speed}
-          playClick={audio?.playClick}
-        />
-      ))}
-    </div>
-  )
-}
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    let observer: IntersectionObserver | undefined
+    let timer: number | undefined
+    let interval: number | undefined
 
-export function SplitFlapText(props: SplitFlapTextProps) {
-  return <SplitFlapTextInner {...props} />
-}
-
-interface SplitFlapCharProps {
-  char: string
-  index: number
-  animationKey: number
-  skipEntrance: boolean
-  speed: number
-  playClick?: () => void
-}
-
-function SplitFlapChar({ char, index, animationKey, skipEntrance, speed, playClick }: SplitFlapCharProps) {
-  const displayChar = CHARSET.includes(char) ? char : " "
-  const isSpace = char === " "
-  const [currentChar, setCurrentChar] = useState(skipEntrance ? displayChar : " ")
-  const [isSettled, setIsSettled] = useState(skipEntrance)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-
-  const tileDelay = 0.15 * index
-
-  const bgColor = isSettled ? "hsl(0, 0%, 0%)" : "rgba(249, 115, 22, 0.2)"
-  const textColor = isSettled ? "#ffffff" : "#f97316"
-
-  useEffect(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current)
-    if (timeoutRef.current) clearTimeout(timeoutRef.current)
-
-    if (isSpace) {
-      setCurrentChar(" ")
-      setIsSettled(true)
-      return
+    function stop() {
+      observer?.disconnect()
+      window.clearTimeout(timer)
+      window.clearInterval(interval)
     }
 
-    setIsSettled(false)
-    setCurrentChar(CHARSET[Math.floor(Math.random() * CHARSET.length)])
+    function play() {
+      observer?.disconnect()
+      timer = window.setTimeout(() => {
+        let tick = 0
+        setFrame(tick)
+        interval = window.setInterval(() => {
+          tick += 1
+          if (tick >= 9 + wordmark.length) {
+            window.clearInterval(interval)
+            setFrame(null)
+          } else {
+            setFrame(tick)
+          }
+        }, tickMs)
+      }, delay)
+    }
 
-    const baseFlips = 8
-    const startDelay = skipEntrance ? tileDelay * 400 : tileDelay * 800
-    let flipIndex = 0
-    let hasStartedSettling = false
+    function setup() {
+      stop()
+      if (motion.matches) {
+        setFrame(null)
+        return
+      }
+      if (trigger === "visible") {
+        observer = new IntersectionObserver((entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) play()
+        }, { threshold: .28 })
+        if (node) observer.observe(node)
+      } else {
+        play()
+      }
+    }
 
-    timeoutRef.current = setTimeout(() => {
-      intervalRef.current = setInterval(() => {
-        const settleThreshold = baseFlips + index * 3
-
-        if (flipIndex >= settleThreshold && !hasStartedSettling) {
-          hasStartedSettling = true
-          if (intervalRef.current) clearInterval(intervalRef.current)
-          setCurrentChar(displayChar)
-          setIsSettled(true)
-          if (playClick) playClick()
-          return
-        }
-        setCurrentChar(CHARSET[Math.floor(Math.random() * CHARSET.length)])
-        if (flipIndex % 2 === 0 && playClick) playClick()
-        flipIndex++
-      }, speed)
-    }, startDelay)
-
+    setup()
+    motion.addEventListener("change", setup)
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
-      if (timeoutRef.current) clearTimeout(timeoutRef.current)
+      stop()
+      motion.removeEventListener("change", setup)
     }
-  }, [displayChar, isSpace, tileDelay, animationKey, skipEntrance, index, speed, playClick])
-
-  if (isSpace) {
-    return (
-      <div
-        style={{
-          width: "0.3em",
-          fontSize: "clamp(4rem, 15vw, 14rem)",
-        }}
-      />
-    )
-  }
+  }, [delay, trigger])
 
   return (
-    <motion.div
-      initial={skipEntrance ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: tileDelay, duration: 0.3, ease: "easeOut" }}
-      className="relative overflow-hidden flex items-center justify-center font-[family-name:var(--font-bebas)]"
-      style={{
-        fontSize: "clamp(4rem, 15vw, 14rem)",
-        width: "0.65em",
-        height: "1.05em",
-        backgroundColor: bgColor,
-        transformStyle: "preserve-3d",
-        transition: "background-color 0.15s ease",
-      }}
-    >
-      <div className="absolute inset-x-0 top-1/2 h-[1px] bg-black/20 pointer-events-none z-10" />
-
-      <div className="absolute inset-x-0 top-0 bottom-1/2 flex items-end justify-center overflow-hidden">
-        <span
-          className="block translate-y-[0.52em] leading-none transition-colors duration-150"
-          style={{ color: textColor }}
-        >
-          {currentChar}
-        </span>
-      </div>
-
-      <div className="absolute inset-x-0 top-1/2 bottom-0 flex items-start justify-center overflow-hidden">
-        <span
-          className="-translate-y-[0.52em] leading-none transition-colors duration-150"
-          style={{ color: textColor }}
-        >
-          {currentChar}
-        </span>
-      </div>
-
-      <motion.div
-        key={`${animationKey}-${isSettled}`}
-        initial={{ rotateX: -90 }}
-        animate={{ rotateX: 0 }}
-        transition={{
-          delay: skipEntrance ? tileDelay * 0.5 : tileDelay + 0.15,
-          duration: 0.25,
-          ease: [0.22, 0.61, 0.36, 1],
-        }}
-        className="absolute inset-x-0 top-0 bottom-1/2 origin-bottom overflow-hidden"
-        style={{
-          backgroundColor: bgColor,
-          transformStyle: "preserve-3d",
-          backfaceVisibility: "hidden",
-          transition: "background-color 0.15s ease",
-        }}
-      >
-        <div className="flex h-full items-end justify-center">
-          <span
-            className="translate-y-[0.52em] leading-none transition-colors duration-150"
-            style={{ color: textColor }}
-          >
-            {currentChar}
+    <span ref={display} className="split-flap" aria-hidden="true">
+      {Array.from(wordmark, (letter, index) => {
+        const moving = frame !== null && frame < 9 + index
+        const glyph = moving ? glyphs[(frame * 7 + index * 13) % glyphs.length] : letter
+        return (
+          <span className="split-flap-tile" key={index} data-moving={moving}>
+            <span key={moving ? frame : letter}>{glyph}</span>
           </span>
-        </div>
-      </motion.div>
-    </motion.div>
+        )
+      })}
+    </span>
   )
 }

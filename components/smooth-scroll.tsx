@@ -1,41 +1,23 @@
 "use client"
 
-import type React from "react"
-
-import { useEffect, useRef } from "react"
+import { useEffect, type ReactNode } from "react"
 import Lenis from "lenis"
-import { gsap } from "gsap"
-import { ScrollTrigger } from "gsap/ScrollTrigger"
 
-gsap.registerPlugin(ScrollTrigger)
-
-export function SmoothScroll({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null)
-
+export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: "vertical",
-      smoothWheel: true,
-    })
-
-    lenisRef.current = lenis
-
-    // Connect Lenis to GSAP ScrollTrigger
-    lenis.on("scroll", ScrollTrigger.update)
-
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000)
-    })
-
-    gsap.ticker.lagSmoothing(0)
-
+    const preference = window.matchMedia("(prefers-reduced-motion: no-preference) and (pointer: fine)")
+    let lenis: Lenis | undefined
+    const sync = () => {
+      lenis?.destroy()
+      lenis = preference.matches ? new Lenis({ autoRaf: true, anchors: true, duration: 1.05 }) : undefined
+    }
+    sync()
+    preference.addEventListener("change", sync)
     return () => {
-      lenis.destroy()
-      gsap.ticker.remove(lenis.raf)
+      lenis?.destroy()
+      preference.removeEventListener("change", sync)
     }
   }, [])
 
-  return <>{children}</>
+  return children
 }
